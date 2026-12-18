@@ -1,7 +1,7 @@
 #!/bin/bash
 
-SCRIPT_REPO="https://github.com/AOMediaCodec/SVT-AV1.git"
-SCRIPT_COMMIT="5fdf6b2f373bd96256bb6b45f892077b1b4431d9"
+SCRIPT_REPO="https://github.com/Uranite/svt-av1-tritium.git"
+SCRIPT_COMMIT="93f7623116e552b95ab7b43e96d56a635d80bae2"
 
 ffbuild_enabled() {
     [[ $TARGET == win32 ]] && return -1
