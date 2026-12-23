@@ -97,3 +97,42 @@ index 7a3048411d..c47ddb643b 100644
                                                      AV_PIX_FMT_NONE },
      .color_ranges   = AVCOL_RANGE_MPEG | AVCOL_RANGE_JPEG,
      .p.priv_class   = &class,
+diff --git a/libavformat/yuv4mpegdec.c b/libavformat/yuv4mpegdec.c
+index 2b66a1e..35babd9 100644
+--- a/libavformat/yuv4mpegdec.c
++++ b/libavformat/yuv4mpegdec.c
+@@ -45,7 +45,7 @@ static int yuv4_read_header(AVFormatContext *s)
+     enum AVFieldOrder field_order = AV_FIELD_UNKNOWN;
+     enum AVColorRange color_range = AVCOL_RANGE_UNSPECIFIED;
+     AVStream *st;
+-    int64_t data_offset;
++    int64_t data_offset, length = -1;
+ 
+     for (i = 0; i < MAX_YUV4_HEADER; i++) {
+         header[i] = avio_r8(pb);
+@@ -202,6 +202,11 @@ static int yuv4_read_header(AVFormatContext *s)
+                         alt_pix_fmt = pix_fmt_array[i].pix_fmt;
+                         break;
+                     }
++            } else if (strncmp("LENGTH=", tokstart, 7) == 0) {
++                tokstart += 7;
++                length = strtoll(tokstart, &tokend, 10);
++                if (tokend == tokstart || *tokend != 0x20 || length < 0)
++                    length = -1;
+             } else if (strncmp("COLORRANGE=", tokstart, 11) == 0) {
+               tokstart += 11;
+               if (strncmp("FULL",tokstart, 4) == 0)
+@@ -258,7 +263,12 @@ static int yuv4_read_header(AVFormatContext *s)
+         return s->packet_size;
+     ffformatcontext(s)->data_offset = data_offset = avio_tell(pb);
+ 
+-    st->duration = (avio_size(pb) - data_offset) / s->packet_size;
++    if (length >= 0) {
++        st->duration = length;
++        st->nb_frames = length;
++    } else {
++        st->duration = (avio_size(pb) - data_offset) / s->packet_size;
++    }
+ 
+     return 0;
+ }
