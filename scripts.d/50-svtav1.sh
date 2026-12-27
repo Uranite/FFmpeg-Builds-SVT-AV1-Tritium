@@ -1,7 +1,7 @@
 #!/bin/bash
 
 SCRIPT_REPO="https://github.com/Uranite/svt-av1-tritium.git"
-SCRIPT_COMMIT="257c36297b92cde89df97be9cba43701308baee1"
+SCRIPT_COMMIT="8612b55f99db3ff12b9cacace33c4d4cfbf5ee6c"
 
 ffbuild_enabled() {
     [[ $TARGET == win32 ]] && return -1
